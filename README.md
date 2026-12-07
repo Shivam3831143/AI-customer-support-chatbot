@@ -1,133 +1,383 @@
 # AI Customer Support Chatbot
 
-An intelligent, full-stack **AI Customer Support Chatbot** and operations portal built with **FastAPI**, **Scikit-learn** (with optional Hugging Face embeddings/transformers), **Pandas**, **MongoDB** (with disk-persisted `mongomock` fallback), and a semantic **Vector Store**. It understands customer queries via NLU, automates common support tasks (order tracking, refunds, password resets, diagnostics, knowledge base Q&A), and escalates complex or urgent issues to human agents with full compliance audit trails.
+An intelligent, full-stack **AI Customer Support Chatbot and Operations Portal** built using **FastAPI, Scikit-learn, Pandas, MongoDB, and Semantic Vector Search**.
+
+The system understands customer queries through Natural Language Understanding (NLU), automates common customer support operations, retrieves answers from an uploaded knowledge base, and escalates complex or urgent issues to human agents.
+
+It includes a responsive web dashboard, role-based access control, conversation management, analytics, and compliance audit logging.
 
 ---
 
 ## Key Features
 
-- **6 Core Modules & Dashboards:**
-  - **Chat Interface** (`chat_interface`): Live conversational assistant, session history, and real-time pipeline inspection.
-  - **NLP Pipeline** (`nlp_pipeline`): Text sanitization, keyword & entity extraction (`order_id`, `amount`, `error_code`, `plan`), sentiment/urgency scoring, and automatic PII masking.
-  - **Intent Classifier** (`intent_classifier`): Scikit-learn `TfidfVectorizer` + `LogisticRegression` classifier across 8 support intents (`order_status`, `billing_refund`, `technical_issue`, `account_access`, `subscription_change`, `shipping_delay`, `human_escalation`, `general_faq`), with confidence thresholding and built-in accuracy/latency benchmarking.
-  - **Action Server** (`action_server`): Rule-validated automated fulfillment (order lookup, refund processing, MFA/password reset dispatch, diagnostics, and Vector Store KB responses).
-  - **Handover System** (`handover_system`): Priority escalation queue (`low`, `medium`, `high`, `critical`) for low-confidence, unknown, or explicit human-agent requests, with operator resolution tracking.
-  - **Analytics & Audit** (`analytics`): Real-time Pandas KPIs (automation rate, average/P95 latency, confidence, PII masked, intent distribution, collection volumes) and immutable compliance audit logs.
-- **PDF / DOCX / TXT Knowledge Base Ingestion & Vector Store:**
-  - Upload `.pdf` (`pypdf`), `.docx` (`python-docx`), `.txt`, `.csv`, or `.json` support documents.
-  - Strict MIME-type & file-extension validation blocks executables (`.exe`, `.bat`, `.sh`, `.js`, etc.).
-  - Automatic PII scrubbing before chunking and indexing into the Scikit-learn TF-IDF Vector Store (`data/vector_index.pkl`).
-- **Security & 4-Role RBAC:**
-  - Salted PBKDF2-HMAC-SHA256 password hashing and HMAC-SHA256 JWT tokens with **24-hour inactivity expiry**.
-  - Automatic PII redaction (`[EMAIL_REDACTED]`, `[PHONE_REDACTED]`, `[SSN_REDACTED]`, `[CARD_REDACTED]`) on ingestion.
-  - Role boundaries across **`admin`**, **`operator`**, **`analyst`** (read-only dashboards & analytics), and **`customer`**.
+### 1. Six Core Modules & Dashboards
+
+- **Chat Interface (`chat_interface`)**
+  - Interactive AI-powered customer support.
+  - Conversation and session history.
+  - Real-time processing pipeline inspection.
+
+- **NLP Pipeline (`nlp_pipeline`)**
+  - Text sanitization and preprocessing.
+  - Keyword and entity extraction.
+  - Sentiment and urgency detection.
+  - Automatic Personally Identifiable Information (PII) masking.
+  - Entity recognition for order IDs, amounts, error codes, and subscription plans.
+
+- **Intent Classifier (`intent_classifier`)**
+  - Scikit-learn TF-IDF Vectorizer.
+  - Logistic Regression classification.
+  - Confidence thresholding.
+  - Accuracy and latency benchmarking.
+
+  Supported intents:
+  - `order_status`
+  - `billing_refund`
+  - `technical_issue`
+  - `account_access`
+  - `subscription_change`
+  - `shipping_delay`
+  - `human_escalation`
+  - `general_faq`
+
+- **Action Server (`action_server`)**
+  - Automated order lookup.
+  - Refund processing workflows.
+  - Password reset and MFA request dispatch.
+  - Technical diagnostics.
+  - Knowledge Base responses using Vector Store retrieval.
+
+- **Handover System (`handover_system`)**
+  - Automatic escalation of complex queries.
+  - Priority-based ticket management.
+  - Four escalation levels: `low`, `medium`, `high`, and `critical`.
+  - Human operator assignment and resolution tracking.
+
+- **Analytics & Audit (`analytics`)**
+  - Real-time performance metrics.
+  - Automation rate.
+  - Average and P95 response latency.
+  - Intent confidence scores.
+  - PII masking statistics.
+  - Intent distribution.
+  - Collection volumes and compliance audit logs.
+
+### 2. Knowledge Base & Semantic Vector Store
+
+Upload support documents in the following formats:
+
+- PDF (`.pdf`)
+- Microsoft Word (`.docx`)
+- Text (`.txt`)
+- CSV (`.csv`)
+- JSON (`.json`)
+
+Features include:
+
+- Document text extraction.
+- Automatic PII scrubbing.
+- Text chunking and indexing.
+- TF-IDF-based semantic retrieval.
+- Knowledge Base search and response generation.
+- Persistent Vector Store using `data/vector_index.pkl`.
+- File extension and MIME-type validation.
+- Blocking of potentially dangerous file types such as `.exe`, `.bat`, `.sh`, and `.js`.
+
+### 3. Security & Role-Based Access Control
+
+The application implements four user roles:
+
+| Role | Permissions |
+|---|---|
+| Admin | Full system access, user management, configuration, dashboards, and record management |
+| Operator | Customer support, automated actions, document uploads, handover resolution, and analytics |
+| Analyst | Read-only dashboards, Knowledge Base, analytics, and audit logs |
+| Customer | Live chat, personal conversation history, Knowledge Base search, and ticket attachments |
+
+Security features:
+
+- PBKDF2-HMAC-SHA256 salted password hashing.
+- HMAC-SHA256 JWT authentication.
+- 24-hour inactivity-based token expiry.
+- Role-based authorization.
+- Automatic PII redaction:
+  - `[EMAIL_REDACTED]`
+  - `[PHONE_REDACTED]`
+  - `[SSN_REDACTED]`
+  - `[CARD_REDACTED]`
+- File upload validation.
+- Compliance audit logging.
 
 ---
 
-## Project Structure
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Backend | Python, FastAPI |
+| Machine Learning | Scikit-learn |
+| NLP | TF-IDF, Logistic Regression |
+| Optional AI Models | Hugging Face Transformers, Sentence Transformers |
+| Data Processing | Pandas |
+| Database | MongoDB, PyMongo |
+| Database Fallback | Mongomock |
+| Vector Store | Scikit-learn TF-IDF |
+| Authentication | JWT, PBKDF2-HMAC-SHA256 |
+| Frontend | HTML5, CSS3, JavaScript |
+| Document Processing | PyPDF, Python-docx |
+| Testing | Pytest |
+| Server | Uvicorn |
+
+---
+
+## Project Architecture
 
 ```text
 shivamapar/
+│
 ├── app/
 │   ├── __init__.py
-│   ├── config.py                    # Environment config, constants, RBAC roles, MIME allowlists
-│   ├── main.py                      # FastAPI entry point, exception handlers, static SPA mount
-│   ├── schemas.py                   # Pydantic request/response schemas
-│   ├── security.py                  # PBKDF2, JWT (24h expiry), RBAC guards, PII masking, MIME checks
+│   ├── config.py
+│   ├── main.py
+│   ├── schemas.py
+│   ├── security.py
+│   │
 │   ├── db/
 │   │   ├── __init__.py
-│   │   ├── mongo.py                 # PyMongo repository with disk-persisted mongomock fallback
-│   │   └── vector_store.py          # Semantic Vector Store for KB chunks & RAG retrieval
+│   │   ├── mongo.py
+│   │   └── vector_store.py
+│   │
 │   ├── services/
 │   │   ├── __init__.py
-│   │   ├── document_parser.py       # PDF/DOCX/TXT text extraction, chunking & PII scrubbing
-│   │   ├── nlp_pipeline.py          # Keywords, entities, sentiment & latency tracking
-│   │   ├── intent_classifier.py     # Scikit-learn TF-IDF + LogisticRegression classifier
-│   │   ├── action_server.py         # Automated fulfillment + Vector KB answers
-│   │   ├── handover_system.py       # Escalation routing & resolution workflow
-│   │   └── analytics_engine.py      # Pandas KPI & compliance metrics aggregator
+│   │   ├── document_parser.py
+│   │   ├── nlp_pipeline.py
+│   │   ├── intent_classifier.py
+│   │   ├── action_server.py
+│   │   ├── handover_system.py
+│   │   └── analytics_engine.py
+│   │
 │   └── routes/
 │       ├── __init__.py
-│       ├── auth.py                  # /api/auth/login, /register, /me, /logout
-│       ├── chat.py                  # /api/chat/sessions, /api/chat/message, /orders, /audit-logs
-│       ├── documents.py             # /api/documents/upload, /api/documents, /api/documents/search
-│       └── modules.py               # POST & GET endpoints for all 6 modules
+│       ├── auth.py
+│       ├── chat.py
+│       ├── documents.py
+│       └── modules.py
+│
 ├── static/
-│   ├── index.html                   # Responsive Single Page App (SPA)
-│   ├── styles.css                   # UI styles & responsive layout
-│   └── app.js                       # Role-aware SPA controller
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js
+│
 ├── tests/
-│   └── test_app.py                  # End-to-end pytest suite
-├── pyproject.toml                   # Pytest configuration
-├── requirements.txt                 # Python dependencies
-└── shiva.py                         # Uvicorn server launcher
+│   └── test_app.py
+│
+├── data/
+│   ├── mongo_snapshot.json
+│   └── vector_index.pkl
+│
+├── pyproject.toml
+├── requirements.txt
+├── shiva.py
+└── README.md
 ```
 
 ---
 
-## Quickstart
+## Installation & Setup
 
-### 1. Install Dependencies
-*(If `pip.exe` is blocked by Windows Application Control, invoke `pip` via `python -m pip`.)*
+### Prerequisites
+
+Make sure you have installed:
+
+- Python 3.12 or later.
+- MongoDB (optional when using the fallback database).
+- Git.
+- Visual Studio Code (recommended).
+
+### 1. Clone the Repository
+
+```powershell
+git clone https://github.com/Shivam3831143/AI-Customer-Support-Chatbot.git
+```
+
+Navigate into the project directory:
+
+```powershell
+cd AI-Customer-Support-Chatbot
+```
+
+### 2. Create a Virtual Environment
+
+```powershell
+python -m venv .venv
+```
+
+Activate it:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+```powershell
+python -m pip install --upgrade pip
+```
+
+Install project dependencies:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-### 2. Run the Server
+### 4. Configure Environment Variables
+
+Create a `.env` file in the project root.
+
+Example:
+
+```env
+CHATBOT_MONGO_URI=mongodb://localhost:27017
+CHATBOT_MONGO_DB=ai_support_chatbot
+CHATBOT_DATA_DIR=./data
+CHATBOT_USE_HF=false
+CHATBOT_JWT_SECRET=replace-with-a-strong-random-secret
+```
+
+**Important:** Never commit real credentials, production secrets, or database connection strings to GitHub.
+
+### 5. Run the Application
+
+Start the server:
+
 ```powershell
 python shiva.py
 ```
-*(Or with explicit Python 3.12 path: `C:\Users\Shivam\AppData\Local\Programs\Python\Python312\python.exe shiva.py`)*
 
-Open **`http://127.0.0.1:8000`** in your browser.
+Alternatively, if the launcher is not used:
 
-> **MongoDB Behavior:** If a MongoDB instance is reachable at `CHATBOT_MONGO_URI` (default `mongodb://localhost:27017`), the app connects directly with `pymongo`. If no MongoDB server is running locally, it automatically falls back to `mongomock` and persists state to `data/mongo_snapshot.json`.
+```powershell
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Open the application:
+
+**Frontend:**
+http://127.0.0.1:8000
+
+**Swagger API Documentation:**
+http://127.0.0.1:8000/docs
+
+**Health Check:**
+http://127.0.0.1:8000/health
+
+---
+
+## Database Configuration
+
+The application supports MongoDB through PyMongo.
+
+**MongoDB Connection**
+
+When MongoDB is available at the configured `CHATBOT_MONGO_URI`, the application connects directly to the database.
+
+**Mongomock Fallback**
+
+If a MongoDB server is unavailable, the application can use a disk-persisted Mongomock fallback.
+
+Snapshot location:
+
+```text
+data/mongo_snapshot.json
+```
+
+This allows local development and testing without requiring a running MongoDB server.
 
 ---
 
 ## Demo Accounts & Role Permissions
 
-You can sign in via the login form or use the **Quick Demo Role Access** buttons on the Sign-In page:
+The application provides quick demo access for testing different user roles.
 
-| Role | Email | Password | Access Scope |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `admin@supportai.local` | `Admin@123` | Full access: live chat, KB upload, all 6 module dashboards, threshold updates, record deletion |
-| **Operator** | `operator@supportai.local` | `Operator@123` | Live chat, KB upload, execute actions across all 6 modules, resolve handovers, view analytics & audit logs |
-| **Analyst** | `analyst@supportai.local` | `Analyst@123` | Read-only access to all 6 module dashboards, Knowledge Base list, Analytics KPIs, and Compliance Audit Trail |
-| **Customer** | `customer@supportai.local` | `Customer@123` | Live Chat Assistant, own conversation history, Vector Store search, and ticket attachment upload |
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@supportai.local` | `Admin@123` |
+| Operator | `operator@supportai.local` | `Operator@123` |
+| Analyst | `analyst@supportai.local` | `Analyst@123` |
+| Customer | `customer@supportai.local` | `Customer@123` |
 
-### Seeded Demo Orders (for Action Server Testing)
-- `ORD-1042` — *Pro Wireless Headset* (`in_transit`, `TRK-998812`)
-- `ORD-1088` — *Mechanical Keyboard RGB* (`delivered`, `TRK-774421`)
-- `ORD-2015` — *4K USB-C Dock* (`delayed`, `TRK-551109`)
-- `ORD-3091` — *Ergonomic Mouse* (`processing`, `TRK-330044`)
+**Note:** These are development demo credentials. Replace them before deploying the application publicly.
+
+### Seeded Demo Orders
+
+Use these sample orders to test the Action Server.
+
+| Order ID | Product | Status | Tracking ID |
+|---|---|---|---|
+| ORD-1042 | Pro Wireless Headset | In Transit | TRK-998812 |
+| ORD-1088 | Mechanical Keyboard RGB | Delivered | TRK-774421 |
+| ORD-2015 | 4K USB-C Dock | Delayed | TRK-551109 |
+| ORD-3091 | Ergonomic Mouse | Processing | TRK-330044 |
 
 ---
 
-## API Overview
+## API Documentation
 
-Interactive Swagger docs are available at **`http://127.0.0.1:8000/docs`** when running.
+Interactive API documentation is available through FastAPI Swagger UI.
 
-- **Health:** `GET /health`
-- **Auth:** `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me`, `POST /api/auth/logout`
-- **Live Chat & Operations:**
-  - `POST /api/chat/sessions`, `GET /api/chat/sessions`, `GET /api/chat/sessions/{session_id}/messages`
-  - `POST /api/chat/message`
-  - `GET /api/orders`, `GET /api/audit-logs`
-- **Documents & Vector Store:**
-  - `POST /api/documents/upload` (multipart `.pdf`, `.docx`, `.txt`, `.csv`, `.json`)
-  - `GET /api/documents`
-  - `POST /api/documents/search`
-- **Module Endpoints (`POST` & `GET`, Bearer token required):**
-  - `/api/chat-interface`
-  - `/api/nlp-pipeline`
-  - `/api/intent-classifier`
-  - `/api/action-server`
-  - `/api/handover-system`
-  - `/api/analytics`
+http://127.0.0.1:8000/docs
 
-Standard module `POST` payload:
+### 1. Health Check
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Application health status |
+
+### 2. Authentication APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/login` | User login |
+| POST | `/api/auth/register` | User registration |
+| GET | `/api/auth/me` | Current user details |
+| POST | `/api/auth/logout` | User logout |
+
+### 3. Chat & Operations APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/chat/sessions` | Create a chat session |
+| GET | `/api/chat/sessions` | Retrieve chat sessions |
+| GET | `/api/chat/sessions/{session_id}/messages` | Retrieve session messages |
+| POST | `/api/chat/message` | Send a customer message |
+| GET | `/api/orders` | Retrieve orders |
+| GET | `/api/audit-logs` | Retrieve audit logs |
+
+### 4. Document & Vector Store APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/documents/upload` | Upload a Knowledge Base document |
+| GET | `/api/documents` | List uploaded documents |
+| POST | `/api/documents/search` | Search the Knowledge Base |
+
+Supported document formats: PDF, DOCX, TXT, CSV, and JSON.
+
+### 5. Six Module APIs
+
+Each module provides POST and GET endpoints.
+
+| Module | Endpoint |
+|---|---|
+| Chat Interface | `/api/chat-interface` |
+| NLP Pipeline | `/api/nlp-pipeline` |
+| Intent Classifier | `/api/intent-classifier` |
+| Action Server | `/api/action-server` |
+| Handover System | `/api/handover-system` |
+| Analytics | `/api/analytics` |
+
+Standard module POST request:
+
 ```json
 {
   "action": "execute",
@@ -136,26 +386,70 @@ Standard module `POST` payload:
 }
 ```
 
----
-
-## Configuration (Environment Variables)
-
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `CHATBOT_MONGO_URI` | `mongodb://localhost:27017` | MongoDB / Atlas connection string |
-| `CHATBOT_MONGO_DB` | `ai_support_chatbot` | MongoDB database name |
-| `CHATBOT_DATA_DIR` | `./data` | Directory for local snapshots and vector index |
-| `CHATBOT_USE_HF` | `false` | Set `true` to enable Hugging Face `sentence-transformers` / `transformers` (when installed) |
-| `CHATBOT_JWT_SECRET` | dev secret | Secret key used to sign HS256 JWT tokens (set a strong secret in production) |
+Module endpoints require an appropriate Bearer authentication token.
 
 ---
 
-## Running Tests
+## Testing
 
-Run the automated test suite (`tests/test_app.py`) covering 4-role RBAC, 24-hour inactivity expiry, PII masking, `.docx` parsing + Vector Store search, executable MIME blocking, Scikit-learn latency/accuracy benchmarks, all 6 module APIs, and end-to-end chat workflows:
+The project includes an automated test suite using Pytest.
+
+Run all tests:
 
 ```powershell
 python -m pytest -v
 ```
-#   A I - c u s t o m e r - s u p p o r t - c h a t b o t  
- 
+
+The test suite is designed to cover:
+
+- Four-role RBAC authorization.
+- JWT inactivity expiry.
+- PII masking and redaction.
+- DOCX document parsing.
+- Knowledge Base and Vector Store search.
+- Executable file upload blocking.
+- Intent classification accuracy.
+- Model inference latency.
+- All six module APIs.
+- End-to-end customer support workflows.
+
+---
+
+## Configuration Reference
+
+| Environment Variable | Default | Description |
+|---|---|---|
+| `CHATBOT_MONGO_URI` | `mongodb://localhost:27017` | MongoDB connection URI |
+| `CHATBOT_MONGO_DB` | `ai_support_chatbot` | Database name |
+| `CHATBOT_DATA_DIR` | `./data` | Local storage directory |
+| `CHATBOT_USE_HF` | `false` | Enable optional Hugging Face models |
+| `CHATBOT_JWT_SECRET` | Development secret | JWT signing secret |
+
+---
+
+## Future Enhancements
+
+Potential improvements for future versions include:
+
+- Integration with external e-commerce APIs.
+- Advanced LLM-based conversational responses.
+- Multilingual customer support.
+- Real-time WebSocket communication.
+- Advanced semantic search using transformer embeddings.
+- Human agent live chat integration.
+- Cloud deployment and CI/CD automation.
+- Advanced monitoring and observability.
+
+---
+
+## Project Objectives
+
+The primary objectives of this project are:
+
+1. Develop an intelligent customer support automation system.
+2. Apply machine learning and NLP techniques to customer queries.
+3. Automate repetitive customer support operations.
+4. Implement secure authentication and role-based authorization.
+5. Build a searchable document-based Knowledge Base.
+6. Provide analytics and operational visibility.
+7. Enable human intervention for complex customer issues.
