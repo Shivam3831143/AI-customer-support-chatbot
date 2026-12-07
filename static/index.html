@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Customer Support Chatbot — Operations &amp; Support Portal</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="global-loader" class="loader-bar hidden"></div>
+
+  <!-- Auth View -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-header">
+        <div class="brand-badge">AI</div>
+        <div>
+          <h1>AI Customer Support Chatbot</h1>
+          <p class="subtitle">MongoDB + Vector Store + Scikit-learn Support Portal</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" value="operator@supportai.local" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" value="Operator@123" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In with PBKDF2 + JWT</button>
+      </form>
+
+      <div class="demo-roles">
+        <span class="demo-label">Quick Demo Role Access:</span>
+        <div class="demo-buttons demo-buttons-4">
+          <button type="button" class="btn btn-outline" data-demo-role="admin">Admin</button>
+          <button type="button" class="btn btn-outline" data-demo-role="operator">Operator</button>
+          <button type="button" class="btn btn-outline" data-demo-role="analyst">Analyst</button>
+          <button type="button" class="btn btn-outline" data-demo-role="customer">Customer</button>
+        </div>
+      </div>
+
+      <div class="security-note">
+        <span>Salted PBKDF2 Auth</span>
+        <span>24h Session Expiry</span>
+        <span>Auto PII Scrubbing</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">AI</div>
+        <div>
+          <div class="brand-name">SupportAI</div>
+          <div class="brand-sub">v2.0 • Mongo + Vector</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-view="chat">
+          <span class="nav-dot"></span> Live Chat Assistant
+        </button>
+        <button class="nav-item" data-view="documents">
+          <span class="nav-dot"></span> Knowledge Base &amp; Docs
+        </button>
+        <div class="nav-section-title staff-only">6 Module Dashboards</div>
+        <button class="nav-item staff-only" data-view="chat_interface">
+          <span class="nav-dot"></span> Chat Interface
+        </button>
+        <button class="nav-item staff-only" data-view="nlp_pipeline">
+          <span class="nav-dot"></span> NLP Pipeline
+        </button>
+        <button class="nav-item staff-only" data-view="intent_classifier">
+          <span class="nav-dot"></span> Intent Classifier
+        </button>
+        <button class="nav-item staff-only" data-view="action_server">
+          <span class="nav-dot"></span> Action Server
+        </button>
+        <button class="nav-item staff-only" data-view="handover_system">
+          <span class="nav-dot"></span> Handover System
+        </button>
+        <button class="nav-item staff-only" data-view="analytics">
+          <span class="nav-dot"></span> Analytics &amp; Audit
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="user-avatar">O</div>
+          <div class="user-meta">
+            <div id="user-name" class="user-name">Operator</div>
+            <div id="user-role-badge" class="role-badge">operator</div>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="view-title">Live Chat Assistant</h2>
+          <p id="view-subtitle" class="subtitle">Real-time NLU support with PII scrubbing, Vector KB &amp; handover routing</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="health-pill" id="latency-pill">Target Latency &lt; 1.5s</span>
+          <button id="refresh-btn" class="btn btn-outline btn-sm">Refresh</button>
+        </div>
+      </header>
+
+      <!-- View: Live Chat Assistant -->
+      <section id="view-chat" class="view-panel">
+        <div class="chat-layout">
+          <div class="card chat-sessions-card">
+            <div class="card-header">
+              <h3>Conversations</h3>
+              <button id="new-chat-btn" class="btn btn-primary btn-sm write-chat-only">+ New</button>
+            </div>
+            <div id="session-list" class="session-list"></div>
+          </div>
+
+          <div class="card chat-main-card">
+            <div class="card-header">
+              <div>
+                <h3 id="active-session-title">Support Conversation</h3>
+                <span id="active-session-status" class="status-pill status-active">active</span>
+              </div>
+              <div class="quick-prompts">
+                <button class="chip-btn" data-prompt="Where is my order ORD-1042?">Track ORD-1042</button>
+                <button class="chip-btn" data-prompt="My email is alex@example.com and phone 555-234-5678, please refund order ORD-3091">Test PII + Refund</button>
+                <button class="chip-btn" data-prompt="What is your return policy and refund timeline?">KB Policy Query</button>
+                <button class="chip-btn" data-prompt="Let me speak to a human agent immediately">Human Handover</button>
+              </div>
+            </div>
+
+            <div id="chat-messages" class="chat-messages">
+              <div class="empty-state">Start a conversation below or pick a quick test prompt above.</div>
+            </div>
+
+            <form id="chat-form" class="chat-input-bar write-chat-only">
+              <input
+                id="chat-input"
+                type="text"
+                placeholder="Ask about an order, billing refund, password reset, KB policy, or speak to an agent..."
+                autocomplete="off"
+                required
+              />
+              <button type="submit" id="chat-send-btn" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+
+          <div class="card trace-card">
+            <div class="card-header">
+              <h3>Live Pipeline Trace</h3>
+            </div>
+            <div id="pipeline-trace" class="trace-body">
+              <p class="muted">Send a message to inspect PII scrubbing, NLP keywords, Scikit-learn intent confidence, Vector KB hits, and routing.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: Knowledge Base & PDF/DOCX Documents -->
+      <section id="view-documents" class="view-panel hidden">
+        <div class="card toolbar-card upload-allowed-only">
+          <div class="card-header">
+            <h3>Ingest Support Document (PDF / DOCX / TXT)</h3>
+            <span class="muted">Strict MIME check • Automatic PII Scrubbing • Vector Store Indexing</span>
+          </div>
+          <form id="doc-upload-form" class="special-row">
+            <input id="doc-title" type="text" placeholder="Document title (e.g. Warranty FAQ)" />
+            <input id="doc-file" type="file" accept=".pdf,.docx,.txt,.csv,.json" required />
+            <button type="submit" class="btn btn-primary">Upload &amp; Index</button>
+          </form>
+        </div>
+
+        <div class="card toolbar-card">
+          <div class="card-header">
+            <h3>Semantic Vector Store Search</h3>
+            <span id="vector-stats-badge" class="muted">Loading stats...</span>
+          </div>
+          <form id="doc-search-form" class="special-row">
+            <input id="doc-search-query" type="text" placeholder="Search indexed Knowledge Base chunks..." required />
+            <button type="submit" class="btn btn-primary">Search Vector Store</button>
+          </form>
+          <div id="doc-search-results" class="trace-body" style="margin-top: 12px;"></div>
+        </div>
+
+        <div class="card staff-only">
+          <div class="card-header">
+            <h3>Indexed Documents</h3>
+            <span id="doc-count-label" class="muted">0 documents</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Filename</th>
+                  <th>Chunks</th>
+                  <th>PII Masked</th>
+                  <th>Uploaded By</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody id="doc-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: Reusable 6-Module Dashboard -->
+      <section id="view-module" class="view-panel hidden">
+        <div id="module-special-panel" class="special-panel operator-write-only"></div>
+        <div id="module-summary-cards" class="kpi-grid"></div>
+
+        <div class="card toolbar-card">
+          <div class="toolbar">
+            <input id="mod-search" type="search" placeholder="Search records by ID, status, or details..." />
+            <select id="mod-status-filter">
+              <option value="">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+              <option value="escalated">Escalated</option>
+              <option value="failed">Failed</option>
+            </select>
+            <select id="mod-sort">
+              <option value="createdAt:desc">Newest First</option>
+              <option value="createdAt:asc">Oldest First</option>
+              <option value="status:asc">Status (A-Z)</option>
+            </select>
+            <button id="mod-execute-btn" class="btn btn-primary operator-write-only">+ Execute Module Action</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 id="module-table-title">Module Records</h3>
+            <span id="module-record-count" class="muted">0 records</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Record ID</th>
+                  <th>Status</th>
+                  <th>Details</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="module-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: Analytics & Compliance Audit -->
+      <section id="view-analytics" class="view-panel hidden">
+        <div id="analytics-kpis" class="kpi-grid"></div>
+
+        <div class="analytics-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Intent Distribution</h3>
+              <button id="snapshot-kpi-btn" class="btn btn-primary btn-sm operator-write-only">Save KPI Snapshot</button>
+            </div>
+            <div id="intent-chart" class="chart-area"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Collection Volume</h3>
+            </div>
+            <div id="collection-chart" class="chart-area"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Compliance Audit Trail</h3>
+            <select id="audit-module-filter">
+              <option value="">All Modules</option>
+              <option value="chat_interface">chat_interface</option>
+              <option value="nlp_pipeline">nlp_pipeline</option>
+              <option value="intent_classifier">intent_classifier</option>
+              <option value="action_server">action_server</option>
+              <option value="handover_system">handover_system</option>
+              <option value="analytics">analytics</option>
+              <option value="auth">auth</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Actor</th>
+                  <th>Role</th>
+                  <th>Module</th>
+                  <th>Action</th>
+                  <th>Outcome</th>
+                </tr>
+              </thead>
+              <tbody id="audit-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
