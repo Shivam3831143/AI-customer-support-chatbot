@@ -157,3 +157,5 @@ Run the automated test suite (`tests/test_app.py`) covering 4-role RBAC, 24-hour
 ```powershell
 python -m pytest -v
 ```
+#   A I - c u s t o m e r - s u p p o r t - c h a t b o t  
+ 
